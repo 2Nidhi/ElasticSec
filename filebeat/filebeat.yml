@@ -1,0 +1,27 @@
+# Filebeat configuration for SIEM
+# This file collects logs and sends them to Logstash
+
+filebeat.inputs:
+  # Log input: reads files matching the pattern
+  - type: log
+    enabled: true
+    paths:
+      - /usr/share/filebeat/logs/*.log
+    # Start reading from the beginning of files
+    fields:
+      log_type: system_logs
+
+# Output configuration: sends logs to Logstash
+output.logstash:
+  hosts: ["logstash:5044"]
+  ssl:
+    enabled: false
+
+# Logging configuration (optional - useful for debugging)
+logging.level: info
+logging.to_files: true
+logging.files:
+  path: /usr/share/filebeat/logs
+  name: filebeat
+  keepfiles: 7
+  permissions: 0644

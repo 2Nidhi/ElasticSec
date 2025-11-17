@@ -1,0 +1,72 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Docker Compose: Up",
+      "type": "shell",
+      "command": "docker-compose up -d",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "showReuseMessage": true
+      }
+    },
+    {
+      "label": "Docker Compose: Down",
+      "type": "shell",
+      "command": "docker-compose down",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "showReuseMessage": true
+      }
+    },
+    {
+      "label": "Docker Compose: Logs (follow)",
+      "type": "shell",
+      "command": "docker-compose logs -f",
+      "options": { "cwd": "${workspaceFolder}" },
+      "isBackground": false,
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "showReuseMessage": true
+      }
+    },
+    {
+      "label": "Run Log Generator",
+      "type": "shell",
+      "command": "bash",
+      "args": ["-lc", "chmod +x ./scripts/gen_failed_logins.sh && ./scripts/gen_failed_logins.sh"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "showReuseMessage": true
+      }
+    },
+    {
+      "label": "Start Mini-SIEM (Up → Wait → Generator)",
+      "dependsOn": ["Docker Compose: Up"],
+      "type": "shell",
+      "command": "bash",
+      "args": [
+        "-lc",
+        "echo 'Waiting for containers to start...' && sleep 8 && ./scripts/gen_failed_logins.sh"
+      ],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "showReuseMessage": true
+      }
+    }
+  ]
+}

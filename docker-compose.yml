@@ -1,0 +1,75 @@
+version: '3.8'
+
+services:
+  # Elasticsearch: stores and indexes log data
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.15.0
+    container_name: elasticsearch
+    environment:
+      - discovery.type=single-node
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+      - xpack.security.enabled=false
+      - xpack.security.http.ssl.enabled=false
+    ports:
+      - "9200:9200"
+    networks:
+      - elk
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9200/_cluster/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Kibana: web UI for viewing logs
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.15.0
+    container_name: kibana
+    ports:
+      - "5601:5601"
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    networks:
+      - elk
+
+  # Logstash: processes and transforms logs from Filebeat
+  logstash:
+    image: docker.elastic.co/logstash/logstash:8.15.0
+    container_name: logstash
+    volumes:
+      - ./logstash/logstash.conf:/usr/share/logstash/pipeline/logstash.conf:ro
+    ports:
+      - "5044:5044"
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    networks:
+      - elk
+
+  # Filebeat: collects and ships logs to Logstash
+  filebeat:
+    build:
+      context: ./filebeat
+      dockerfile: Dockerfile
+    image: mini-siem-filebeat:8.15.0
+    container_name: filebeat
+    user: root
+    volumes:
+      # Use named volume for logs (avoids Windows permission issues)
+      - filebeat-logs:/usr/share/filebeat/logs
+    depends_on:
+      logstash:
+        condition: service_started
+    networks:
+      - elk
+
+networks:
+  elk:
+    driver: bridge
+
+volumes:
+  # Named volume for Filebeat logs - container-owned and writable
+  filebeat-logs:
+    driver: local

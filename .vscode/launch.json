@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Start Mini-SIEM (task)",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/.vscode/placeholder.js",
+      "preLaunchTask": "Start Mini-SIEM (Up → Wait → Generator)",
+      "skipFiles": ["<node_internals>/**"]
+    }
+  ]
+}
